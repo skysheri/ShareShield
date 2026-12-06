@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shareshield-local"
+version = "1.0.0"
+description = "Local-first review and redacted copy preparation for files"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "skysheri"}]
+dependencies = []
+
+[project.scripts]
+shareshield = "shareshield.cli:main"
+
+[project.gui-scripts]
+shareshield-gui = "shareshield.gui:main"
+
+[project.urls]
+Repository = "https://github.com/skysheri/ShareShield"
+
+[tool.setuptools.packages.find]
+include = ["shareshield*"]

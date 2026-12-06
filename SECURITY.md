@@ -1,0 +1,2 @@
+# Security
+ShareShield is a heuristic review aid, not an anonymization guarantee. Never upload real credentials, private files, or unredacted reports to an issue. Reproduce suspected problems using synthetic data and report the affected version and format. Revoke any credential accidentally disclosed. Original content is never modified by the application, but exported copies may still contain undetected private information.

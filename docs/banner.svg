@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="230" viewBox="0 0 960 230">
+<rect width="960" height="230" rx="22" fill="#101820"/>
+<rect x="28" y="28" width="174" height="174" rx="28" fill="#182a33" stroke="#345461"/>
+<path d="M115 52 171 75v44c0 28-22 49-56 66-34-17-56-38-56-66V75Z" fill="none" stroke="#6ee2b5" stroke-width="8" stroke-linejoin="round"/>
+<path d="m89 116 19 19 37-38" fill="none" stroke="#6ee2b5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="232" y="97" fill="#e6f0f4" font-family="Arial,sans-serif" font-weight="700" font-size="54">ShareShield</text>
+<text x="235" y="142" fill="#9bb0bc" font-family="Arial,sans-serif" font-size="25">Review before you share.</text>
+<text x="235" y="185" fill="#6ee2b5" font-family="Arial,sans-serif" font-size="16" letter-spacing="2">LOCAL-FIRST  /  DESKTOP + CLI</text>
+</svg>
