@@ -90,3 +90,13 @@ Run desktop smoke tests on a display with `SHARESHIELD_GUI_TEST=1` (on Linux, us
 | `cli.py` | Terminal interface and machine-readable reports |
 
 MIT licensed. See [SECURITY.md](SECURITY.md) for reporting guidance.
+
+## Screenshot and demo
+
+![ShareShield in action](docs/screenshot.png)
+
+[Watch the short demo (MP4)](docs/demo.mp4). The recording uses synthetic example data.
+
+## Windows portable build
+
+A tested Windows x64 executable is available from the [Windows build run](https://github.com/skysheri/ShareShield/actions/runs/47717474206). Sign in to GitHub and download the Windows artifact from the run summary, then extract it and launch `ShareShield.exe`. Python is not required. A SHA-256 checksum is included. Actions artifacts expire; the build workflow can generate a fresh copy.
