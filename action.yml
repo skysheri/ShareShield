@@ -1,0 +1,18 @@
+name: ShareShield
+description: Review files for potential sensitive data without printing matched values or exporting copies.
+branding:
+  icon: shield
+  color: green
+inputs:
+  root:
+    description: Workspace-relative directory or file to scan
+    required: false
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - name: Run ShareShield check
+      shell: bash
+      env:
+        INPUT_ROOT: ${{ inputs.root }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action-check.sh"

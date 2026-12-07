@@ -100,3 +100,29 @@ MIT licensed. See [SECURITY.md](SECURITY.md) for reporting guidance.
 ## Windows portable build
 
 A tested Windows x64 executable is available from the [Windows build run](https://github.com/skysheri/ShareShield/actions/runs/47717474206). Sign in to GitHub and download the Windows artifact from the run summary, then extract it and launch `ShareShield.exe`. Python is not required. A SHA-256 checksum is included. Actions artifacts expire; the build workflow can generate a fresh copy.
+
+## GitHub Action
+
+Run a conservative privacy review before sharing files. Requires Python 3.10+ on an Ubuntu runner. Unsupported or excluded files also fail the check: use a narrowly selected folder. A passing scan is not proof of anonymity. The action prints only a generic outcome, not filenames, source comments, scan matches, or report contents. No uploads, credentials, or repository write access are needed. For details, run the CLI locally. The desktop/extension and CLI versions are unchanged; the Action is introduced in the v1.1.0 repository release.
+
+```yaml
+name: ShareShield check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: skysheri/ShareShield@v1.1.0
+        with:
+          root: files-to-share
+```
+
+Adjust the workspace-relative paths to your repository. Pin to a reviewed commit SHA for production CI. Exit status 0 passes, 1 flags a finding or regression, and 2 indicates invalid inputs or a scan error.
