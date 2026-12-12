@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/release-media.yml'
-      - 'scripts/**'
+      - 'scripts/capture.sh'
+      - 'scripts/capture_demo.py'
 permissions:
   contents: read
 concurrency:
@@ -25,30 +25,3 @@ jobs:
           path: |
             docs/screenshot.png
             /tmp/ShareShield-demo.mp4
-  windows-exe:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          architecture: x64
-      - run: python -m unittest discover -s tests -v
-      - run: python -m pip install pyinstaller==6.11.1
-      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShareShield --paths . scripts/launch.py
-      - name: Verify executable launches the real interface
-        shell: pwsh
-        run: |
-          $marker = Join-Path $PWD 'smoke-result.txt'
-          $p = Start-Process -FilePath (Join-Path $PWD 'dist/ShareShield.exe') -ArgumentList @('--smoke-test', ('"' + $marker + '"')) -PassThru
-          if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'GUI smoke test timed out' }
-          if ($p.ExitCode -ne 0 -or -not (Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne 'GUI_OK') { throw 'GUI smoke test failed' }
-          $hash = (Get-FileHash dist/ShareShield.exe -Algorithm SHA256).Hash.ToLower()
-          Set-Content -Path dist/ShareShield.exe.sha256 -Value "$hash  ShareShield.exe" -Encoding ascii
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ShareShield-windows-x64
-          path: |
-            dist/ShareShield.exe
-            dist/ShareShield.exe.sha256

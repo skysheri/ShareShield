@@ -1,0 +1,94 @@
+name: Windows portable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'packaging/**'
+      - 'scripts/launch.py'
+      - 'shareshield/**'
+      - 'pyproject.toml'
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Test core and desktop
+        env:
+          SHARESHIELD_GUI_TEST: '1'
+        run: python -m unittest discover -s tests -v
+      - name: Build a single Windows application
+        run: |
+          python -m pip install pyinstaller==6.22.3
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --name ShareShield --icon packaging/shield.ico --version-file packaging/version.txt --paths . scripts/launch.py
+      - name: Check version, launch and redact with Python off PATH
+        shell: pwsh
+        run: |
+          $exe = Get-Item dist/ShareShield.exe
+          $version = (python -c 'from shareshield import __version__;print(__version__)')
+          if ($exe.VersionInfo.ProductVersion -ne $version) { throw 'Version resource mismatch' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag mismatch' }
+          $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Portable test')
+          $portable = Join-Path $dir 'ShareShield.exe'
+          Copy-Item $exe.FullName $portable
+          $marker = Join-Path $dir 'smoke-result.txt'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:PYTHONHOME,Env:PYTHONPATH -ErrorAction SilentlyContinue
+          if (Get-Command python -ErrorAction SilentlyContinue) { throw 'Python still on PATH' }
+          $p = Start-Process -FilePath $portable -WorkingDirectory $dir -ArgumentList @('--smoke-test', ('"' + $marker + '"')) -PassThru
+          if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'GUI smoke test timed out' }
+          if ($p.ExitCode -ne 0 -or -not (Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne 'GUI_OK') { throw 'GUI smoke test failed' }
+          $hash = (Get-FileHash $portable -Algorithm SHA256).Hash.ToLower()
+          if ((Get-FileHash $exe.FullName -Algorithm SHA256).Hash -ne $hash) { throw 'Checksum mismatch' }
+          Set-Content -Path dist/ShareShield.exe.sha256 -Value "$hash  ShareShield.exe" -Encoding ascii
+          Write-Host "GUI, scan, filter, redacted copy and original integrity passed. SHA256 $hash"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ShareShield-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/ShareShield.exe
+            dist/ShareShield.exe.sha256
+
+  publish:
+    needs: portable
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ShareShield-windows-x64
+      - name: Release the verified executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check ShareShield.exe.sha256
+          cat > notes.md <<'NOTES'
+          **Download ShareShield.exe in Assets.** Windows x64, portable, no Python installation or administrator privileges required.
+
+          Open the file, select a document or folder and review the results. Export a separate copy to a different folder and check it before sharing. All inspection happens locally. Files that pass a scan can still contain identifying details.
+
+          **Integrity** · The executable is unsigned. Windows may show an unknown publisher warning. Download from this repository only. Compare the output of `Get-FileHash .\ShareShield.exe -Algorithm SHA256` with the included checksum. Do not disable your security software.
+
+          The packaged app was tested on a Windows runner with Python off PATH. The test opens the dashboard, scans a synthetic contact file, filters findings and exports a redacted copy while preserving the original.
+
+          [Usage and format limits](https://github.com/skysheri/ShareShield#desktop-workflow)
+          NOTES
+          gh release create "$GITHUB_REF_NAME" ShareShield.exe ShareShield.exe.sha256 --verify-tag \
+            --repo "$GITHUB_REPOSITORY" --title "ShareShield $GITHUB_REF_NAME · Portable Windows x64" --notes-file notes.md

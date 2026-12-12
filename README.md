@@ -6,13 +6,25 @@
 
 Sharing a project folder, screenshot or document often involves more than its visible contents. ShareShield helps identify common secrets, contact information and metadata before you send it to someone else.
 
-## Install & launch
+## Windows portable app
 
-Requires Python 3.10+ with Tkinter for the desktop UI. No third-party runtime dependencies, account, server, API key or telemetry.
+**[Download ShareShield.exe for Windows x64](https://github.com/skysheri/ShareShield/releases/latest/download/ShareShield.exe)** · [SHA-256 checksum](https://github.com/skysheri/ShareShield/releases/latest/download/ShareShield.exe.sha256) · [Release notes](https://github.com/skysheri/ShareShield/releases/latest)
 
-Download the source archive from [Releases](https://github.com/skysheri/ShareShield/releases), extract it and open a terminal in the extracted folder.
+Save the executable and open it to start the desktop app. No Python installation, setup wizard, account or administrator privileges are required. Scanning and export run locally.
 
-**Windows** (install Python from python.org with Tcl/Tk enabled):
+This build is unsigned. Windows may show an unknown publisher warning. Only download the file from this repository. Compare the hash below with the release checksum before running. Keep security protections enabled.
+
+```powershell
+Get-FileHash .\ShareShield.exe -Algorithm SHA256
+```
+
+The [Windows workflow](.github/workflows/windows.yml) packages the GUI with PyInstaller on Windows x64 and exercises the executable in a separate folder with Python removed from PATH. It checks startup, file review, filtering, copy redaction and preservation of the original.
+
+## Run from source
+
+The CLI and source distribution require Python 3.10+ and the desktop UI uses Tkinter. There are no third-party runtime dependencies. Download the source archive from [Releases](https://github.com/skysheri/ShareShield/releases), extract it and open a terminal in the extracted folder.
+
+**Windows** (source option with Python and Tcl/Tk):
 
 ```powershell
 py -m pip install .
@@ -97,13 +109,9 @@ MIT licensed. See [SECURITY.md](SECURITY.md) for reporting guidance.
 
 [Watch the short demo (MP4)](docs/demo.mp4). The recording uses synthetic example data.
 
-## Windows portable build
-
-A tested Windows x64 executable is available from the [Windows build run](https://github.com/skysheri/ShareShield/actions/runs/47717474206). Sign in to GitHub and download the Windows artifact from the run summary, then extract it and launch `ShareShield.exe`. Python is not required. A SHA-256 checksum is included. Actions artifacts expire; the build workflow can generate a fresh copy.
-
 ## GitHub Action
 
-Run a conservative privacy review before sharing files. Requires Python 3.10+ on an Ubuntu runner. Unsupported or excluded files also fail the check: use a narrowly selected folder. A passing scan is not proof of anonymity. The action prints only a generic outcome, not filenames, source comments, scan matches, or report contents. No uploads, credentials, or repository write access are needed. For details, run the CLI locally. The desktop/extension and CLI versions are unchanged; the Action is introduced in the v1.1.0 repository release.
+Run a conservative privacy review before sharing files. Requires Python 3.10+ on an Ubuntu runner. Unsupported or excluded files also fail the check: use a narrowly selected folder. A passing scan is not proof of anonymity. The action prints only a generic outcome, not filenames, source comments, scan matches, or report contents. No uploads, credentials, or repository write access are needed. For details, run the CLI locally. The Action was introduced in v1.1.0.
 
 ```yaml
 name: ShareShield check

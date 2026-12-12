@@ -20,7 +20,7 @@ AMBER="#f2c776"
 class ShareShieldApp:
     def __init__(self,root:tk.Tk):
         self.root=root
-        root.title("ShareShield — private file review")
+        root.title(f"ShareShield {__version__} — private file review")
         root.geometry("1150x760")
         root.minsize(820,580)
         root.configure(bg=BG)
